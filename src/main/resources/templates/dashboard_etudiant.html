@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord | Étudiant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --accent-color: #8E54E9;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7fb;
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h2 i {
+            color: #ffd700;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .student-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9966, #ff5e62);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 26px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(255, 94, 98, 0.3);
+        }
+
+        .student-details h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .student-details p {
+            font-size: 12px;
+            opacity: 0.9;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+
+        .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid #ffd700;
+        }
+
+        .menu-item i {
+            font-size: 18px;
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-item span {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .menu-badge {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            position: absolute;
+            right: 20px;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+            padding-bottom: 40px;
+        }
+
+        .top-header {
+            height: var(--header-height);
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+
+        .header-left h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .notification-icon {
+            position: relative;
+            font-size: 20px;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger-color);
+            color: white;
+            font-size: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-btn {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        /* Content Area */
+        .content-wrapper {
+            padding: 30px;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(106, 17, 203, 0.2);
+            animation: fadeIn 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            top: -100px;
+            right: -100px;
+        }
+
+        .welcome-section::after {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            bottom: -75px;
+            left: -75px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .welcome-section h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            opacity: 0.9;
+            font-size: 16px;
+            max-width: 600px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 24px;
+            color: white;
+        }
+
+        .stat-icon.courses {
+            background: linear-gradient(135deg, #4776E6, #8E54E9);
+        }
+
+        .stat-icon.projects {
+            background: linear-gradient(135deg, #FF5E62, #FF9966);
+        }
+
+        .stat-icon.grade {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+        }
+
+        .stat-icon.deadline {
+            background: linear-gradient(135deg, #FF9800, #FF5722);
+        }
+
+        .stat-info h3 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* My Courses Section */
+        .my-courses {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--accent-color);
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .course-card {
+            background-color: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .course-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #4776E6, #8E54E9);
+            color: white;
+            position: relative;
+        }
+
+        .course-code {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .course-header h4 {
+            font-size: 18px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .course-header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .course-content {
+            padding: 20px;
+        }
+
+        .course-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .course-instructor {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .instructor-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF9966, #FF5E62);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .instructor-details h5 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .instructor-details p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .course-progress {
+            margin-top: 15px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Upcoming Deadlines */
+        .upcoming-deadlines {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .deadline-list {
+            list-style: none;
+        }
+
+        .deadline-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .deadline-item:last-child {
+            border-bottom: none;
+        }
+
+        .deadline-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .deadline-icon.project {
+            background-color: var(--warning-color);
+        }
+
+        .deadline-icon.exam {
+            background-color: var(--danger-color);
+        }
+
+        .deadline-icon.assignment {
+            background-color: var(--success-color);
+        }
+
+        .deadline-details h5 {
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        .deadline-details p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .deadline-time {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--danger-color);
+            font-weight: 600;
+            background-color: rgba(220, 53, 69, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h2 span,
+            .student-details,
+            .menu-item span,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .student-info {
+                justify-content: center;
+                padding: 20px 10px;
+            }
+
+            .student-avatar {
+                margin-right: 0;
+            }
+
+            .menu-item {
+                justify-content: center;
+                padding: 15px;
+            }
+
+            .menu-item i {
+                margin-right: 0;
+                font-size: 20px;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid,
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-wrapper {
+                padding: 20px;
+            }
+
+            .top-header {
+                padding: 0 20px;
+            }
+
+            .header-left h1 {
+                font-size: 20px;
+            }
+
+            .welcome-section {
+                padding: 20px;
+            }
+        }
+
+        /* Toggle Sidebar Button */
+        .sidebar-toggle {
+            display: none;
+        }
+
+        @media (max-width: 576px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .logout-btn span {
+                display: none;
+            }
+            
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-graduation-cap"></i> <span>Étudiant</span></h2>
+            </div>
+            
+            <div class="student-info">
+                
+                 <div class="student-avatar"
+         th:text="|${session.utilisateur.nom.substring(0,1)}|">
+    </div> 
+                <div class="student-details">
+<p th:text="|${session.utilisateur.nom} ${session.utilisateur.prenom}|"></p>
+                    <p>Niveau: Licence </p>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Tableau de bord</span>
+                </a>
+                <a th:href="@{/cours}" class="menu-item">
+                    <i class="fas fa-book-open"></i>
+                    <span>Mes cours</span>
+                </a>
+               
+            </nav>
+            
+           
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>Tableau de bord Étudiant</h1>
+                </div>
+    <div id="modalProfil" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:24px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.12);z-index:1000;width:340px;">
+    
+    <h3 style="margin:0 0 20px 0;color:#1a1a1a;">Modifier mot de passe</h3>
+    <form id="formMotDePasse">
+        <div style="margin-bottom:16px;">
+            <label style="display:block;margin-bottom:6px;color:#404040;">Nouveau mot de passe :</label>
+            <input type="password" id="nouveauMotDePasse" required style="width:100%;padding:10px 12px;border:1px solid #d0d0d0;border-radius:6px;font-size:14px;box-sizing:border-box;">
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="display:block;margin-bottom:6px;color:#404040;">Confirmer mot de passe :</label>
+            <input type="password" id="confirmerMotDePasse" required style="width:100%;padding:10px 12px;border:1px solid #d0d0d0;border-radius:6px;font-size:14px;box-sizing:border-box;">
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button type="submit" style="flex:1;padding:10px;background:#2563eb;color:white;border:none;border-radius:6px;font-weight:500;cursor:pointer;">Enregistrer</button>
+            <button type="button" id="annulerBtn" style="flex:1;padding:10px;background:#6b7280;color:white;border:none;border-radius:6px;font-weight:500;cursor:pointer;">Annuler</button>
+        </div>
+    </form>
+</div>
+
+<div id="overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;"></div>
+                
+                <div class="header-right">
+<button id="modifierProfilBtn" class="btn" style="background: #3b82f6; color: white; padding: 12px 24px; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; letter-spacing: 0.3px;">Modifier mot de passe</button>                  
+                                <a th:href="@{/login}" class="logout-btn">
+    <i class="fas fa-sign-out-alt"></i>
+    <span>Déconnexion</span>
+</a>
+                </div>
+            </header>
+            
+            <!-- Content Wrapper -->
+            <div class="content-wrapper">
+                <!-- Welcome Section -->
+                <section class="welcome-section">
+                    <div class="welcome-content">
+                        <h2>Bienvenue sur votre tableau de bord, Étudiant !</h2>
+                        <p>Accédez à vos cours, suivez votre progression et gérez vos projets. Sélectionnez un cours pour voir les projets associés.</p>
+                    </div>
+                </section>
+                
+                
+                </div>
+                
+                <!-- My Courses -->
+<section class="my-courses">
+    <h2 class="section-title"><i class="fas fa-book-open"></i> Mes cours</h2>
+    <div class="courses-grid">
+        <!-- Course Card 1 -->
+        <a  class="course-card">
+            <div class="course-header">
+                <h4>JAVA et JEE</h4>
+                <p>Programmation orientée objet & développement web</p>
+            </div>
+            <div class="course-content">
+                <div class="course-description">
+                    Apprenez la programmation en Java et le développement d'applications web avec JEE, y compris les servlets, JSP et bases de données.
+                </div>
+                <div class="course-progress">
+                    <div class="progress-info">
+                        <span>Progression</span>
+                        <span>75%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        
+        <!-- Course Card 2 -->
+        <a  class="course-card">
+            <div class="course-header">
+                <h4>Data Mining</h4>
+                <p>Extraction et analyse de données</p>
+            </div>
+            <div class="course-content">
+                <div class="course-description">
+                    Découvrez les techniques de fouille de données pour extraire des connaissances à partir de grandes bases de données et effectuer des analyses prédictives.
+                </div>
+                <div class="course-progress">
+                    <div class="progress-info">
+                        <span>Progression</span>
+                        <span>60%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%"></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        
+        <!-- Course Card 3 -->
+        <a  class="course-card">
+            <div class="course-header">
+                <h4>Analyse de données</h4>
+                <p>Statistiques & visualisation</p>
+            </div>
+            <div class="course-content">
+                <div class="course-description">
+                    Apprenez à analyser et interpréter des données à l'aide de statistiques, graphiques et outils de visualisation pour soutenir la prise de décision.
+                </div>
+                <div class="course-progress">
+                    <div class="progress-info">
+                        <span>Progression</span>
+                        <span>80%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 80%"></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        
+        <!-- Course Card 4 -->
+        <a  class="course-card">
+            <div class="course-header">
+                <h4>Math pour info</h4>
+                <p>Mathématiques appliquées à l'informatique</p>
+            </div>
+            <div class="course-content">
+                <div class="course-description">
+                    Couvrez les concepts mathématiques essentiels à l'informatique, y compris les matrices, probabilités, combinatoire et logique.
+                </div>
+                <div class="course-progress">
+                    <div class="progress-info">
+                        <span>Progression</span>
+                        <span>50%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 50%"></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        
+        <!-- Course Card 5 -->
+        <a  class="course-card">
+            <div class="course-header">
+                <h4>Programmation linéaire</h4>
+                <p>Optimisation & modèles mathématiques</p>
+            </div>
+            <div class="course-content">
+                <div class="course-description">
+                    Apprenez à résoudre des problèmes d'optimisation linéaire, à formuler des modèles et à utiliser des méthodes comme le simplexe.
+                </div>
+                <div class="course-progress">
+                    <div class="progress-info">
+                        <span>Progression</span>
+                        <span>70%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 70%"></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        
+        <!-- Course Card 6 -->
+        <a  class="course-card">
+            <div class="course-header">
+                <h4>Datawarehouse</h4>
+                <p>Entreposage et gestion des données</p>
+            </div>
+            <div class="course-content">
+                <div class="course-description">
+                    Comprenez la conception, l’implémentation et l'utilisation des entrepôts de données pour centraliser et analyser de grandes quantités d’informations.
+                </div>
+                <div class="course-progress">
+                    <div class="progress-info">
+                        <span>Progression</span>
+                        <span>65%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 65%"></div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        <a  class="course-card">
+    <div class="course-header">
+        <h4>Machine Learning</h4>
+        <p>Apprentissage automatique</p>
+    </div>
+    <div class="course-content">
+        <div class="course-description">
+            Découvrez les principes fondamentaux du machine learning : apprentissage supervisé, non supervisé et modèles prédictifs.
+        </div>
+        <div class="course-progress">
+            <div class="progress-info">
+                <span>Progression</span>
+                <span>40%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 40%"></div>
+            </div>
+        </div>
+    </div>
+</a>
+<a  class="course-card">
+    <div class="course-header">
+        <h4>Python</h4>
+        <p>Programmation Python</p>
+    </div>
+    <div class="course-content">
+        <div class="course-description">
+            Apprenez la programmation avec Python : syntaxe, structures de données, scripts et bases du développement applicatif.
+        </div>
+        <div class="course-progress">
+            <div class="progress-info">
+                <span>Progression</span>
+                <span>70%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 70%"></div>
+            </div>
+        </div>
+    </div>
+</a>
+<a  class="course-card">
+    <div class="course-header">
+        <h4>Systèmes d’information</h4>
+        <p>Gestion des systèmes informatiques</p>
+    </div>
+    <div class="course-content">
+        <div class="course-description">
+            Comprenez l’architecture, la gestion et le rôle des systèmes d’information dans les organisations modernes.
+        </div>
+        <div class="course-progress">
+            <div class="progress-info">
+                <span>Progression</span>
+                <span>55%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 55%"></div>
+            </div>
+        </div>
+    </div>
+</a>
+<a  class="course-card">
+    <div class="course-header">
+        <h4>Programmation linéaire</h4>
+        <p>Optimisation mathématique</p>
+    </div>
+    <div class="course-content">
+        <div class="course-description">
+            Étudiez les modèles d’optimisation, les contraintes et les méthodes de résolution pour les problèmes linéaires.
+        </div>
+        <div class="course-progress">
+            <div class="progress-info">
+                <span>Progression</span>
+                <span>30%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 30%"></div>
+            </div>
+        </div>
+    </div>
+</a>
+
+        
+    </div>
+</section>
+
+                
+              
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+
+        // Animate stat counters
+        function animateCounter(elementId, targetValue, suffix = '', duration = 2000) {
+            const element = document.getElementById(elementId);
+            const startValue = 0;
+            const increment = targetValue / (duration / 16); // 60fps
+            
+            let currentValue = startValue;
+            const timer = setInterval(() => {
+                currentValue += increment;
+                if (currentValue >= targetValue) {
+                    element.textContent = targetValue + suffix;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(currentValue) + suffix;
+                }
+            }, 16);
+        }
+
+        // Initialize counters when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate stats with a slight delay
+            setTimeout(() => {
+                animateCounter('totalCourses', 4);
+                animateCounter('activeProjects', 3);
+                animateCounter('averageGrade', 15.8, '', 2500);
+                animateCounter('upcomingDeadlines', 2);
+            }, 500);
+            
+            // Add hover effects to course cards
+            const courseCards = document.querySelectorAll('.course-card');
+            courseCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Add click effect to stat cards
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'translateY(-2px)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-5px)';
+                    }, 150);
+                });
+            });
+            
+            // Notification bell click
+            document.querySelector('.notification-icon').addEventListener('click', function() {
+                alert('Vous avez 5 nouvelles notifications');
+                this.querySelector('.notification-badge').style.display = 'none';
+            });
+            
+            // Logout confirmation
+            document.querySelector('.logout-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                const confirmLogout = confirm('Êtes-vous sûr de vouloir vous déconnecter ?');
+                if (confirmLogout) {
+                    window.location.href = '/logout';
+                }
+            });
+            
+            // Simulate live updates for course count
+            let courseCount = 4;
+            const courseCountElement = document.getElementById('courseCount');
+            const courseCountInterval = setInterval(() => {
+                // Randomly change the count slightly for demo purposes
+                courseCount += Math.random() > 0.7 ? 1 : (Math.random() < 0.3 ? -1 : 0);
+                if (courseCount > 6) courseCount = 6;
+                if (courseCount < 3) courseCount = 3;
+                courseCountElement.textContent = courseCount;
+                document.getElementById('totalCourses').textContent = courseCount;
+            }, 5000);
+        });
+    </script>
+    <script>
+const modal = document.getElementById('modalProfil');
+const overlay = document.getElementById('overlay');
+const btnModifier = document.getElementById('modifierProfilBtn');
+const btnAnnuler = document.getElementById('annulerBtn');
+const formMotDePasse = document.getElementById('formMotDePasse');
+
+btnModifier.addEventListener('click', () => {
+    modal.style.display = 'block';
+    overlay.style.display = 'block';
+});
+
+btnAnnuler.addEventListener('click', () => {
+    modal.style.display = 'none';
+    overlay.style.display = 'none';
+});
+
+overlay.addEventListener('click', () => {
+    modal.style.display = 'none';
+    overlay.style.display = 'none';
+});
+
+formMotDePasse.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const motDePasse = document.getElementById('nouveauMotDePasse').value;
+    const confirmation = document.getElementById('confirmerMotDePasse').value;
+
+    if (motDePasse !== confirmation) {
+        alert("Les mots de passe ne correspondent pas !");
+        return;
+    }
+
+    fetch('/etudiant/modifier-motdepasse', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: `motDePasse=${encodeURIComponent(motDePasse)}`
+    })
+    .then(res => {
+        if(res.ok) {
+            alert("Mot de passe modifié avec succès !");
+            modal.style.display = 'none';
+            overlay.style.display = 'none';
+        } else {
+            alert("Erreur lors de la modification du mot de passe.");
+        }
+    })
+    .catch(err => alert("Erreur : " + err));
+});
+</script>
+    
+</body>
+</html>

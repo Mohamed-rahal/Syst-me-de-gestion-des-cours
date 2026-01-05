@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commentaires | Étudiant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --accent-color: #8E54E9;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7fb;
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h2 i {
+            color: #ffd700;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .student-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9966, #ff5e62);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 26px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(255, 94, 98, 0.3);
+        }
+
+        .student-details h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .student-details p {
+            font-size: 12px;
+            opacity: 0.9;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+
+        .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid #ffd700;
+        }
+
+        .menu-item i {
+            font-size: 18px;
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-item span {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .menu-badge {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            position: absolute;
+            right: 20px;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+            padding-bottom: 40px;
+        }
+
+        .top-header {
+            height: var(--header-height);
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+
+        .header-left h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .notification-icon {
+            position: relative;
+            font-size: 20px;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger-color);
+            color: white;
+            font-size: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-btn {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        /* Content Area */
+        .content-wrapper {
+            padding: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .course-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(106, 17, 203, 0.2);
+        }
+
+        .course-header h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .course-header h2 i {
+            color: #ffd700;
+        }
+
+        .back-btn {
+            background-color: white;
+            color: var(--dark-color);
+            border: 1px solid #ddd;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 15px;
+            margin-top: 15px;
+            display: inline-flex;
+        }
+
+        .back-btn:hover {
+            background-color: #f5f5f5;
+            border-color: #ccc;
+            transform: translateY(-2px);
+        }
+
+        /* Add Comment Form */
+        .add-comment-section {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--accent-color);
+        }
+
+        .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+            font-size: 14.5px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            background-color: white;
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .form-textarea:focus {
+            border-color: var(--accent-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(142, 84, 233, 0.1);
+        }
+
+        .form-textarea::placeholder {
+            color: #999;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            align-self: flex-start;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.3);
+        }
+
+        /* Comments List */
+        .comments-section {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out 0.4s both;
+        }
+
+        .comments-header {
+            padding: 20px 30px;
+            background-color: #f9f9f9;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .comments-count {
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 16px;
+        }
+
+        .comments-count span {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+
+        .comments-list {
+            padding: 0;
+        }
+
+        .comment-item {
+            padding: 25px 30px;
+            border-bottom: 1px solid #eee;
+            transition: all 0.2s ease;
+        }
+
+        .comment-item:hover {
+            background-color: rgba(142, 84, 233, 0.02);
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .comment-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .author-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .author-details h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 3px;
+        }
+
+        .author-details p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .comment-date {
+            font-size: 13px;
+            color: #999;
+            background-color: #f5f5f5;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .comment-content {
+            color: #444;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-left: 57px; /* Align with author name */
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 70px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 22px;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #999;
+            margin-bottom: 25px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h2 span,
+            .student-details,
+            .menu-item span,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .student-info {
+                justify-content: center;
+                padding: 20px 10px;
+            }
+
+            .student-avatar {
+                margin-right: 0;
+            }
+
+            .menu-item {
+                justify-content: center;
+                padding: 15px;
+            }
+
+            .menu-item i {
+                margin-right: 0;
+                font-size: 20px;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding: 20px;
+            }
+
+            .course-header {
+                padding: 20px;
+            }
+
+            .course-header h2 {
+                font-size: 24px;
+            }
+
+            .add-comment-section,
+            .comments-section {
+                padding: 20px;
+            }
+
+            .comment-item {
+                padding: 20px;
+            }
+
+            .comment-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .comment-content {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .header-left h1 {
+                font-size: 20px;
+            }
+
+            .logout-btn span {
+                display: none;
+            }
+
+            .submit-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-graduation-cap"></i> <span>Étudiant</span></h2>
+            </div>
+            
+             <div class="student-info">
+                
+                 <div class="student-avatar"
+         th:text="|${session.utilisateur.nom.substring(0,1)}|">
+    </div> 
+                <div class="student-details">
+<p th:text="|${session.utilisateur.nom} ${session.utilisateur.prenom}|"></p>
+                    <p>Niveau: Licence </p>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a th:href="@{/dashboard_etudiant}" class="menu-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Tableau de bord</span>
+                </a>
+                <a th:href="@{/cours}" class="menu-item">
+                    <i class="fas fa-book-open"></i>
+                    <span>Mes cours</span>
+                </a>
+                <a th:href="@{/cours/{id}/commentaires(id=${cours.id})}" class="menu-item active">
+                    <i class="fas fa-comments"></i>
+                    <span>Commentaires</span>
+                    <span class="menu-badge" th:text="${commentaires != null ? commentaires.size() : '0'}"></span>
+                </a>
+                
+            </nav>
+            
+           
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>Commentaires du Cours</h1>
+                </div>
+                
+                <div class="header-right">
+                                       
+                 <a th:href="@{/login}" class="logout-btn">
+    <i class="fas fa-sign-out-alt"></i>
+    <span>Déconnexion</span>
+</a>
+     
+                </div>
+            </header>
+            
+            <!-- Content Wrapper -->
+            <div class="content-wrapper">
+                <!-- Course Header -->
+                <div class="page-header">
+                    <div class="course-header">
+                        <h2><i class="fas fa-comments"></i> Commentaires pour le cours : <span th:text="${cours.titre}"></span></h2>
+                        <a th:href="@{/cours}" class="back-btn">
+                            <i class="fas fa-arrow-left"></i>
+                            Retour aux cours
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Add Comment Form -->
+                <section class="add-comment-section">
+                    <h2 class="section-title"><i class="fas fa-plus-circle"></i> Ajouter un commentaire</h2>
+                    
+                    <form th:action="@{/cours/{id}/commentaire(id=${cours.id})}" method="post" class="comment-form" id="commentForm">
+                        <div class="form-group">
+                            <textarea name="texte" class="form-textarea" placeholder="Écrire votre commentaire ici..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i>
+                            Envoyer le commentaire
+                        </button>
+                    </form>
+                </section>
+                
+                <!-- Comments List -->
+                <section class="comments-section">
+                    <div class="comments-header">
+                        <div class="section-title"><i class="fas fa-comments"></i> Commentaires</div>
+                        <div class="comments-count">
+                            Total: <span th:text="${commentaires != null ? commentaires.size() : '0'}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="comments-list">
+                        <!-- Si la liste est vide -->
+                        <div th:if="${commentaires == null or commentaires.isEmpty()}" class="empty-state">
+                            <i class="fas fa-comment-slash"></i>
+                            <h3>Aucun commentaire</h3>
+                            <p>Soyez le premier à partager votre avis sur ce cours !</p>
+                        </div>
+                        
+                      <!-- Liste des commentaires -->
+<div th:each="i : ${#numbers.sequence(commentaires.size() - 1, 0)}"
+     th:with="com=${commentaires[i]}"
+     class="comment-item">
+
+    <div class="comment-header">
+        <div class="comment-author">
+            <div class="author-avatar"
+                 th:text="${com.auteur.nom.substring(0,1) + com.auteur.prenom.substring(0,1)}"></div>
+
+            <div class="author-details">
+                <h4 th:text="${com.auteur.nom} + ' ' + ${com.auteur.prenom}"></h4>
+                <p th:text="${com.auteur.role}"></p>
+            </div>
+        </div>
+
+        <div class="comment-date"
+             th:text="${#temporals.format(com.dateCommentaire, 'dd/MM/yyyy HH:mm')}"></div>
+    </div>
+
+    <div class="comment-content" th:text="${com.texte}"></div>
+</div>
+
+                       
+                        
+                       
+                          
+                        
+                       
+                               
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+
+        // Character counter for comment textarea
+        document.addEventListener('DOMContentLoaded', function() {
+            const textarea = document.querySelector('.form-textarea');
+            const charCountElement = document.getElementById('charCount');
+            
+            if (textarea && charCountElement) {
+                // Update character count on input
+                textarea.addEventListener('input', function() {
+                    const length = this.value.length;
+                    charCountElement.textContent = `${length} / 500 caractères`;
+                    
+                    // Change color based on length
+                    if (length > 450) {
+                        charCountElement.style.color = '#f44336';
+                    } else if (length > 400) {
+                        charCountElement.style.color = '#ff9800';
+                    } else {
+                        charCountElement.style.color = '#999';
+                    }
+                });
+                
+                // Trigger input event to show initial count
+                textarea.dispatchEvent(new Event('input'));
+            }
+            
+            // Form validation
+            const form = document.getElementById('commentForm');
+            
+            form.addEventListener('submit', function(e) {
+                const textarea = this.querySelector('textarea[name="texte"]');
+                
+                if (!textarea.value.trim()) {
+                    e.preventDefault();
+                    alert('Veuillez écrire un commentaire avant de l\'envoyer');
+                    textarea.focus();
+                    textarea.style.borderColor = '#f44336';
+                } else if (textarea.value.length > 500) {
+                    e.preventDefault();
+                    alert('Le commentaire ne peut pas dépasser 500 caractères');
+                    textarea.focus();
+                }
+            });
+            
+            // Add focus effect to textarea
+            const textareas = document.querySelectorAll('.form-textarea');
+            textareas.forEach(textarea => {
+                textarea.addEventListener('focus', function() {
+                    this.style.borderColor = 'var(--accent-color)';
+                });
+                
+                textarea.addEventListener('blur', function() {
+                    if (this.value.trim() === '') {
+                        this.style.borderColor = '#e0e0e0';
+                    }
+                });
+            });
+            
+            // Notification bell click
+            document.querySelector('.notification-icon').addEventListener('click', function() {
+                alert('Vous avez 2 notifications non lues');
+                this.querySelector('.notification-badge').style.display = 'none';
+            });
+            
+            // Logout confirmation
+            document.querySelector('.logout-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                const confirmLogout = confirm('Êtes-vous sûr de vouloir vous déconnecter ?');
+                if (confirmLogout) {
+                    window.location.href = '/logout';
+                }
+            });
+            
+            // Comment item hover effect
+            const commentItems = document.querySelectorAll('.comment-item');
+            commentItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = 'rgba(142, 84, 233, 0.02)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = '';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
